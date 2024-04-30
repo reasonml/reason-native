@@ -29,12 +29,11 @@
     "@reason-native/fp": "*",
     "@opam/dune": "*",
     "@opam/reason": ">= 3.6.0",
-    "ocaml": "^4.2.0"
+    "ocaml": "^4.2.0 || ^5.0.0"
   },
   "devDependencies": {
     "@reason-native/fp": "./fp.json",
     "@opam/merlin": "*",
-    "ocaml": "~4.6.0",
     "@reason-native/rely": "./rely.json"
   },
   "resolutions": {

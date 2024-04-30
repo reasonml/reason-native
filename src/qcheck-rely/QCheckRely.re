@@ -4,7 +4,7 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */;
-module T = QCheck.Test;
+module T = QCheck2.Test;
 module Rely = Rely;
 open Rely.MatcherUtils;
 open Rely.MatcherTypes;
@@ -40,10 +40,10 @@ let long_ =
 module Matchers = {
   type extension = {
     qCheckTest:
-      (~long: bool=?, ~rand: Random.State.t=?, QCheck.Test.t) => unit,
+      (~long: bool=?, ~rand: Random.State.t=?, QCheck2.Test.t) => unit,
     qCheckCell:
       'a.
-      (~long: bool=?, ~rand: Random.State.t=?, QCheck.Test.cell('a)) => unit,
+      (~long: bool=?, ~rand: Random.State.t=?, QCheck2.Test.cell('a)) => unit,
 
   };
 
@@ -58,12 +58,12 @@ module Matchers = {
 
   let makeTestMatcher = (createMatcher, accessorPath) =>
     createMatcher(({formatReceived, indent, _}, actualThunk, _) => {
-      let (QCheck.Test.Test(cell), rand: Random.State.t, long: bool) =
+      let (QCheck2.Test.Test(cell), rand: Random.State.t, long: bool) =
         actualThunk();
 
-      switch (QCheck.Test.check_cell_exn(~long, ~rand, cell)) {
+      switch (QCheck2.Test.check_cell_exn(~long, ~rand, cell)) {
       | () => pass
-      | exception (QCheck.Test.Test_fail(name, input)) =>
+      | exception (QCheck2.Test.Test_fail(name, input)) =>
         let testNameFailureMessage = "QCheck test \"" ++ name ++ "\" failed";
         let inputMessage =
           "generated input: \n"
@@ -76,7 +76,7 @@ module Matchers = {
 
         let message = String.concat("\n", messageParts);
         ((() => message), false);
-      | exception (QCheck.Test.Test_error(name, input, e, _)) =>
+      | exception (QCheck2.Test.Test_error(name, input, e, _)) =>
         let testNameFailureMessage =
           "QCheck test \""
           ++ name
@@ -99,9 +99,9 @@ module Matchers = {
     createMatcher(({formatReceived, indent, _}, actualThunk, _) => {
       let (cell, rand: Random.State.t, long: bool) = actualThunk();
 
-      switch (QCheck.Test.check_cell_exn(~long, ~rand, cell)) {
+      switch (QCheck2.Test.check_cell_exn(~long, ~rand, cell)) {
       | () => pass
-      | exception (QCheck.Test.Test_fail(name, input)) =>
+      | exception (QCheck2.Test.Test_fail(name, input)) =>
         let testNameFailureMessage = "QCheck test \"" ++ name ++ "\" failed";
         let inputMessage =
           "generated input: \n"
@@ -114,7 +114,7 @@ module Matchers = {
 
         let message = String.concat("\n", messageParts);
         ((() => message), false);
-      | exception (QCheck.Test.Test_error(name, input, e, _)) =>
+      | exception (QCheck2.Test.Test_error(name, input, e, _)) =>
         let testNameFailureMessage =
           "QCheck test \""
           ++ name
