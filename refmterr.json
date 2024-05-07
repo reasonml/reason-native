@@ -9,14 +9,13 @@
     "@opam/dune": "*",
     "@opam/re": "*",
     "@opam/reason": ">= 3.6.0",
-    "ocaml": " >= 4.2.0",
+    "ocaml": "^4.2.0 || ^5.0.0",
     "@reason-native/pastel": "*",
     "@opam/atdgen": "*",
     "@reason-native/console": "*"
   },
   "devDependencies": {
     "@opam/merlin": "*",
-    "ocaml": ">= 4.2.0",
     "@opam/reason": "3.7.0"
   },
   "resolutions": {
