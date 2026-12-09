@@ -32,6 +32,12 @@ let cli = (argv, testSuites) => {
          "Only run tests matching the passed in pattern",
          Optional(String),
        )
+    |> option(
+         "--suite",
+         ~aliases=["-s"],
+         "Only run tests in the passed in suite",
+         Optional(String),
+       )
     |> action(({options, args}) => {
          let shouldUpdateSnapshots = options.bool("--updateSnapshots");
          let ci = options.bool("--ci");
@@ -45,6 +51,9 @@ let cli = (argv, testSuites) => {
              |> ciMode(ci)
              |> withTestNamePattern(
                   options.optionalString("--filter"),
+                )
+              |> withSuiteNamePattern(
+                  options.optionalString("--suite"),
                 )
              |> withReporters([
                   Custom(

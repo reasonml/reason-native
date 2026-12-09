@@ -42,6 +42,76 @@ describe("Rely test filtering", ({test}) => {
 
     expect.int(result.numTotalTests).toBe(1);
   });
+  test("Should select suites by their root names", ({expect}) => {
+    let testResult = ref(None);
+
+    let matchingSuite =
+      TestSuiteBuilder.init("wanted suite")
+      |> TestSuiteBuilder.withPassingTests(1)
+      |> TestSuiteBuilder.build;
+    let childNameMatch =
+      TestSuiteBuilder.(
+        init("unrelated suite")
+        |> withCustomTest({
+             mode: Normal,
+             name: "wanted suite child",
+             implementation: ({expect}) => expect.bool(true).toBeTrue(),
+           })
+        |> build
+      );
+
+    module Reporter =
+      TestReporter.Make({});
+
+    Reporter.onRunComplete(r => testResult := Some(r));
+
+    let config =
+      Rely.RunConfig.(
+        initialize()
+        |> withReporters([Custom(Reporter.reporter)])
+        |> onTestFrameworkFailure(() => ())
+        |> withSuiteNamePattern(Some("wanted suite"))
+      );
+
+    TestSuiteRunner.runWithCustomConfig([matchingSuite, childNameMatch], config);
+
+    let result = valuex(testResult.contents);
+
+    expect.int(result.numTotalTests).toBe(1);
+  });
+  test("Should not select a suite from a matching child name", ({expect}) => {
+    let testResult = ref(None);
+
+    let suite =
+      TestSuiteBuilder.(
+        init("unrelated suite")
+        |> withCustomTest({
+             mode: Normal,
+             name: "wanted suite child",
+             implementation: ({expect}) => expect.bool(true).toBeTrue(),
+           })
+        |> build
+      );
+
+    module Reporter =
+      TestReporter.Make({});
+
+    Reporter.onRunComplete(r => testResult := Some(r));
+
+    let config =
+      Rely.RunConfig.(
+        initialize()
+        |> withReporters([Custom(Reporter.reporter)])
+        |> onTestFrameworkFailure(() => ())
+        |> withSuiteNamePattern(Some("wanted suite"))
+      );
+
+    TestSuiteRunner.runWithCustomConfig([suite], config);
+
+    let result = valuex(testResult.contents);
+
+    expect.int(result.numTotalTests).toBe(0);
+  });
   test("Should skip all tests if filter doesn't match anything", ({expect}) => {
     let testResult = ref(None);
 
