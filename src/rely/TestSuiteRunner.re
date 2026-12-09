@@ -30,6 +30,7 @@ module type TestSuiteRunnerConfig = {
   let updateSnapshots: bool;
   let removeUnusedSnapshots: bool;
   let testNamePattern: option(string);
+  let testSuiteNamePattern: option(string);
   let maxNumStackFrames: int;
   let ci: bool;
   let reporters: list(Reporter.t);
@@ -382,6 +383,7 @@ module Make = (Config: TestSuiteRunnerConfig) => {
       r.onRunStart({
         testSuites: reporterTestSuites,
         testNamePattern: Config.testNamePattern,
+        testSuiteNamePattern: Config.testSuiteNamePattern,
       })
     );
     let result =
@@ -431,6 +433,17 @@ module Make = (Config: TestSuiteRunnerConfig) => {
 let run = (runConfig: RunConfig.t, testSuites) =>
   Util.withBacktrace(() => {
     let testNamePattern = ref(None);
+    let testSuiteNamePattern = ref(None);
+    let testSuites = switch (runConfig.testSuiteNamePattern) {
+    | Some(pattern) =>
+      testSuiteNamePattern.contents =
+        Some(String.concat("", ["\\", pattern, "\\i"]));
+      TestSuiteFilter.filterTestSuitesBySuiteNameRegex(
+        testSuites,
+        Re.Pcre.regexp(~flags=[`CASELESS], pattern),
+      );
+    | None => testSuites
+    };
     let testSuites =
       switch (runConfig.testNamePattern) {
       | Some(pattern) =>
@@ -440,7 +453,6 @@ let run = (runConfig: RunConfig.t, testSuites) =>
           testSuites,
           Re.Pcre.regexp(~flags=[`CASELESS], pattern),
         );
-
       | None => testSuites
       };
     module RunnerConfig = {
@@ -449,8 +461,9 @@ let run = (runConfig: RunConfig.t, testSuites) =>
       let updateSnapshots = runConfig.updateSnapshots;
       let ci = runConfig.ci;
       let removeUnusedSnapshots =
-        CommonOption.isNone(runConfig.testNamePattern);
+        CommonOption.isNone(runConfig.testNamePattern) && CommonOption.isNone(runConfig.testSuiteNamePattern);
       let testNamePattern = testNamePattern.contents;
+      let testSuiteNamePattern = testSuiteNamePattern.contents;
       let reporters =
         runConfig.reporters
         |> List.map(reporter =>

@@ -69,3 +69,9 @@ let filterTestSuitesByRegex = (testSuites, regex) => {
   let filterFn = name => Re.Pcre.pmatch(regex, name);
   filterTestSuitesByName(testSuites, filterFn);
 };
+
+let filterTestSuitesBySuiteNameRegex = (testSuites, regex) => {
+  let filterFn = name => Re.Pcre.pmatch(regex, name);
+  testSuites
+  |> List.filter((TestSuite.TestSuite({name}, _, _, _)) => filterFn(name));
+};
