@@ -384,7 +384,16 @@ let createTerminalReporter =
     },
     onRunStart: runStartInfo => {
       let numTestSuites = List.length(runStartInfo.testSuites);
-      let matchingText =
+      let testSuiteMatchingText =
+        switch (runStartInfo.testSuiteNamePattern) {
+        | None => ""
+        | Some(pattern) =>
+          String.concat(
+            "",
+            [" matching ", <Pastel color=WhiteBright> pattern </Pastel>],
+          )
+        };
+      let testNameMatchingText =
         switch (runStartInfo.testNamePattern) {
         | None => ""
         | Some(pattern) =>
@@ -400,7 +409,8 @@ let createTerminalReporter =
             "Running ",
             string_of_int(numTestSuites),
             numTestSuites == 1 ? " test suite" : " test suites",
-            matchingText,
+            testSuiteMatchingText,
+            testNameMatchingText,
           ],
         ),
       );

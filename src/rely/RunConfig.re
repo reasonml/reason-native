@@ -19,6 +19,7 @@ type t = {
   updateSnapshots: bool,
   onTestFrameworkFailure: unit => unit,
   testNamePattern: option(string),
+  testSuiteNamePattern: option(string),
   reporters: list(reporter),
   getTime: unit => Time.t,
   ci: bool,
@@ -31,6 +32,7 @@ let initialize = () => {
   getTime: Clock.getTime,
   ci: false,
   testNamePattern: None,
+  testSuiteNamePattern: None,
 };
 
 let updateSnapshots: (bool, t) => t =
@@ -52,4 +54,9 @@ let onTestFrameworkFailure = (onTestFrameworkFailure, config) => {
 let withTestNamePattern = (testNamePattern, config) => {
   ...config,
   testNamePattern,
+};
+
+let withSuiteNamePattern = (testSuiteNamePattern, config) => {
+  ...config,
+  testSuiteNamePattern,
 };

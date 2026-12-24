@@ -13,6 +13,7 @@ type testSuite = {
 type relyRunInfo = {
   testSuites: list(testSuite),
   testNamePattern: option(string),
+  testSuiteNamePattern: option(string),
 };
 
 type aggregatedResult = AggregatedResult.t;
